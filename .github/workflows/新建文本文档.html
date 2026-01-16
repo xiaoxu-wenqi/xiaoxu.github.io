@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>趣味数学游戏</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Comic Sans MS', cursive, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 30px;
+            padding: 40px;
+            max-width: 500px;
+            width: 100%;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            text-align: center;
+        }
+
+        h1 {
+            color: #667eea;
+            font-size: 2.5em;
+            margin-bottom: 20px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .score-board {
+            display: flex;
+            justify-content: space-around;
+            margin-bottom: 30px;
+            padding: 15px;
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            border-radius: 20px;
+            color: white;
+            font-size: 1.3em;
+        }
+
+        .score-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .score-label {
+            font-size: 0.7em;
+            opacity: 0.9;
+        }
+
+        .score-value {
+            font-weight: bold;
+            font-size: 1.5em;
+        }
+
+        .question {
+            font-size: 4em;
+            margin: 30px 0;
+            color: #333;
+            font-weight: bold;
+            text-shadow: 3px 3px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .options {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .option-btn {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+            border: none;
+            padding: 25px;
+            font-size: 2em;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: inherit;
+            font-weight: bold;
+            box-shadow: 0 8px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .option-btn:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 25px rgba(0, 0, 0, 0.2);
+        }
+
+        .option-btn:active {
+            transform: translateY(0);
+        }
+
+        .option-btn.correct {
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%) !important;
+            animation: pulse 0.5s ease;
+        }
+
+        .option-btn.wrong {
+            background: linear-gradient(135deg, #eb3349 0%, #f45c43 100%) !important;
+            animation: shake 0.5s ease;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            75% { transform: translateX(10px); }
+        }
+
+        .message {
+            margin-top: 20px;
+            font-size: 1.5em;
+            min-height: 2em;
+            color: #667eea;
+            font-weight: bold;
+        }
+
+        .message.correct {
+            color: #11998e;
+        }
+
+        .message.wrong {
+            color: #eb3349;
+        }
+
+        .restart-btn {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            font-size: 1.2em;
+            border-radius: 30px;
+            cursor: pointer;
+            margin-top: 20px;
+            font-family: inherit;
+            font-weight: bold;
+            box-shadow: 0 8px 15px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+        }
+
+        .restart-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 25px rgba(0, 0, 0, 0.2);
+        }
+
+        .stars {
+            font-size: 3em;
+            margin: 20px 0;
+        }
+
+        .star {
+            color: #ffd700;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
+        }
+
+        .star.empty {
+            color: #ccc;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🌟 趣味数学 🌟</h1>
+        
+        <div class="score-board">
+            <div class="score-item">
+                <span class="score-label">得分</span>
+                <span class="score-value" id="score">0</span>
+            </div>
+            <div class="score-item">
+                <span class="score-label">答题数</span>
+                <span class="score-value" id="total">0</span>
+            </div>
+            <div class="score-item">
+                <span class="score-label">连胜</span>
+                <span class="score-value" id="streak">0</span>
+            </div>
+        </div>
+
+        <div class="stars" id="stars">
+            <span class="star">⭐</span>
+            <span class="star empty">⭐</span>
+            <span class="star empty">⭐</span>
+        </div>
+
+        <div class="question" id="question">2 + 3 = ?</div>
+
+        <div class="options" id="options">
+            <button class="option-btn" onclick="checkAnswer(4)">4</button>
+            <button class="option-btn" onclick="checkAnswer(5)">5</button>
+            <button class="option-btn" onclick="checkAnswer(6)">6</button>
+            <button class="option-btn" onclick="checkAnswer(7)">7</button>
+        </div>
+
+        <div class="message" id="message"></div>
+
+        <button class="restart-btn" onclick="restartGame()">重新开始</button>
+    </div>
+
+    <script>
+        let score = 0;
+        let total = 0;
+        let streak = 0;
+        let currentAnswer = 0;
+        let answered = false;
+
+        function generateQuestion() {
+            // 随机生成10以内的加法或减法
+            const isAddition = Math.random() > 0.5;
+            let num1, num2;
+
+            if (isAddition) {
+                num1 = Math.floor(Math.random() * 9) + 1; // 1-9
+                num2 = Math.floor(Math.random() * (10 - num1)) + 1; // 保证和不超过10
+                currentAnswer = num1 + num2;
+                document.getElementById('question').textContent = `${num1} + ${num2} = ?`;
+            } else {
+                num1 = Math.floor(Math.random() * 10) + 1; // 1-10
+                num2 = Math.floor(Math.random() * num1); // 保证差为正数
+                currentAnswer = num1 - num2;
+                document.getElementById('question').textContent = `${num1} - ${num2} = ?`;
+            }
+
+            // 生成4个选项
+            const options = generateOptions(currentAnswer);
+            displayOptions(options);
+            answered = false;
+        }
+
+        function generateOptions(correctAnswer) {
+            const options = [correctAnswer];
+            while (options.length < 4) {
+                let option;
+                // 生成接近正确答案的错误选项
+                const offset = Math.floor(Math.random() * 5) - 2; // -2到+2
+                option = correctAnswer + offset;
+                if (option > 0 && !options.includes(option) && option <= 10) {
+                    options.push(option);
+                }
+                // 如果选项不够，生成0-10之间的随机数
+                if (options.length < 4) {
+                    option = Math.floor(Math.random() * 11);
+                    if (!options.includes(option)) {
+                        options.push(option);
+                    }
+                }
+            }
+            // 打乱选项顺序
+            return options.sort(() => Math.random() - 0.5);
+        }
+
+        function displayOptions(options) {
+            const optionsDiv = document.getElementById('options');
+            optionsDiv.innerHTML = '';
+            options.forEach(opt => {
+                const btn = document.createElement('button');
+                btn.className = 'option-btn';
+                btn.textContent = opt;
+                btn.onclick = () => checkAnswer(opt);
+                optionsDiv.appendChild(btn);
+            });
+        }
+
+        function checkAnswer(selected) {
+            if (answered) return;
+            answered = true;
+
+            const buttons = document.querySelectorAll('.option-btn');
+            const message = document.getElementById('message');
+
+            buttons.forEach(btn => {
+                btn.disabled = true;
+                if (parseInt(btn.textContent) === currentAnswer) {
+                    btn.classList.add('correct');
+                } else if (parseInt(btn.textContent) === selected && selected !== currentAnswer) {
+                    btn.classList.add('wrong');
+                }
+            });
+
+            total++;
+            document.getElementById('total').textContent = total;
+
+            if (selected === currentAnswer) {
+                score += 10 + streak * 2; // 连胜奖励
+                streak++;
+                message.textContent = '🎉 太棒了！答对了！';
+                message.className = 'message correct';
+            } else {
+                streak = 0;
+                message.textContent = `😢 答错了，正确答案是 ${currentAnswer}`;
+                message.className = 'message wrong';
+            }
+
+            document.getElementById('score').textContent = score;
+            document.getElementById('streak').textContent = streak;
+            updateStars();
+
+            // 2秒后进入下一题
+            setTimeout(() => {
+                message.textContent = '';
+                generateQuestion();
+            }, 2000);
+        }
+
+        function updateStars() {
+            const stars = document.querySelectorAll('.star');
+            const level = Math.min(Math.floor(streak / 3), 2); // 每3连胜升一级
+
+            stars.forEach((star, index) => {
+                if (index <= level) {
+                    star.classList.remove('empty');
+                } else {
+                    star.classList.add('empty');
+                }
+            });
+        }
+
+        function restartGame() {
+            score = 0;
+            total = 0;
+            streak = 0;
+            document.getElementById('score').textContent = '0';
+            document.getElementById('total').textContent = '0';
+            document.getElementById('streak').textContent = '0';
+            document.getElementById('message').textContent = '';
+            updateStars();
+            generateQuestion();
+        }
+
+        // 初始化游戏
+        generateQuestion();
+    </script>
+</body>
+</html>
